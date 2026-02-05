@@ -986,12 +986,18 @@
       const toolbar = modal.querySelector('.pddpp-toolbar');
       if (!toolbar) return;
 
-    loadSettingsFromStorage().then((settings) => {
-      setToolbarInputs(toolbar, settings);
-      setToolbarMode(toolbar, settings);
-      validateToolbar(toolbar);
+      loadSettingsFromStorage().then((settings) => {
+        setToolbarInputs(toolbar, settings);
+        setToolbarMode(toolbar, settings);
+        updateRadioUI(toolbar);
+        validateToolbar(toolbar);
+        const summary = modalState.get(modal);
+        if (summary && summary.count > 0) {
+          const avg = summary.total / summary.count;
+          setToolbarBaseInfo(toolbar, `已计算进货价（${summary.count}条），平均：${avg.toFixed(2)}`);
+        }
+      });
     });
-  });
   }
 
   if (document.readyState === 'loading') {
