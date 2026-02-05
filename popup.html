@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>批量改价</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="popup">
+      <div class="popup-title">批量改价</div>
+
+      <div class="mode">
+        <span class="mode-label">模式</span>
+        <label class="mode-option">
+          <input type="radio" name="pddpp-formula-mode" value="simple" />
+          标准公式
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="pddpp-formula-mode" value="custom" />
+          自定义公式
+        </label>
+      </div>
+
+      <div class="section section-simple">
+        <div class="formula">
+          <span>进货价 ×</span>
+          <input class="popup-input" type="text" data-field="baseMultiplier" />
+          <span>+ 优惠券</span>
+          <input class="popup-input" type="text" data-field="coupon" />
+          <span>= 改后拼单价</span>
+        </div>
+
+        <div class="formula">
+          <span>改后拼单价 ×</span>
+          <input class="popup-input" type="text" data-field="singleMultiplier" />
+          <span>= 改后单买价</span>
+        </div>
+      </div>
+
+      <div class="section section-custom">
+        <div class="formula">
+          <span>拼单价公式</span>
+          <input class="popup-input popup-input-wide" type="text" data-field="groupFormula" />
+        </div>
+        <div class="formula">
+          <span>单买价公式</span>
+          <input class="popup-input popup-input-wide" type="text" data-field="singleFormula" />
+        </div>
+        <div class="formula-hint">可用变量：base(进货价) / coupon(优惠券) / group(改后拼单价)</div>
+      </div>
+
+      <button class="popup-button" type="button" id="apply">确认修改价格</button>
+      <div class="popup-error" id="formulaError"></div>
+      <div class="popup-status" id="status"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

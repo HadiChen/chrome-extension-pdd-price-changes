@@ -1,0 +1,184 @@
+.pddpp-toolbar {
+  margin: 8px 0 12px 60px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.pddpp-panel {
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  padding: 10px 12px 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.pddpp-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pddpp-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.pddpp-panel-tag {
+  font-size: 11px;
+  color: #1d4ed8;
+  background: #e8f0ff;
+  border: 1px solid #c7ddff;
+  border-radius: 10px;
+  padding: 1px 6px;
+}
+
+.pddpp-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+
+.pddpp-mode-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #303133;
+}
+
+.pddpp-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #303133;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: all 0.15s ease;
+}
+
+.pddpp-radio input {
+  accent-color: #409eff;
+}
+
+.pddpp-radio.is-active {
+  border-color: #bcd7ff;
+  background: #eef5ff;
+}
+
+.pddpp-radio.is-active .pddpp-radio-label {
+  color: #409eff;
+  font-weight: 600;
+}
+
+.pddpp-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.pddpp-section-custom {
+  display: none;
+}
+
+.pddpp-field-label {
+  width: 56px;
+  text-align: right;
+  color: #303133;
+  flex-shrink: 0;
+}
+
+.pddpp-field-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #303133;
+}
+
+.pddpp-inline-label {
+  color: #303133;
+}
+
+.pddpp-operator {
+  color: #909399;
+  padding: 0 2px;
+}
+
+.pddpp-input {
+  width: 70px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  outline: none;
+  font-size: 12px;
+  background: #ffffff;
+}
+
+.pddpp-input-wide {
+  width: 220px;
+}
+
+.pddpp-input:focus {
+  border-color: #409eff;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+}
+
+.pddpp-button {
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid #409eff;
+  border-radius: 4px;
+  background: #409eff;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pddpp-button:hover {
+  background: #3a8ee6;
+  border-color: #3a8ee6;
+}
+
+.pddpp-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pddpp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pddpp-hint {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.pddpp-help {
+  font-size: 11px;
+  color: #606266;
+  padding-left: 64px;
+  margin-top: 2px;
+}
+
+.pddpp-error {
+  display: none;
+  margin-top: 6px;
+  color: #d4380d;
+  font-size: 12px;
+}
+
+.pddpp-base-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.45);
+}
