@@ -176,6 +176,13 @@
   font-size: 12px;
 }
 
+.pddpp-base-info {
+  display: none;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #606266;
+}
+
 .pddpp-base-hint {
   display: block;
   margin-top: 2px;

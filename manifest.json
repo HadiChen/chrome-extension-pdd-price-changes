@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PDD Price Plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Manual apply batch price changes with editable formula.",
   "action": {
     "default_popup": "popup.html",

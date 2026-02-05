@@ -16,6 +16,7 @@
   const MODAL_ATTR = 'data-pdd-price-plugin';
 
   let dbPromise = null;
+  const modalState = new WeakMap();
 
   function openDb() {
     if (dbPromise) return dbPromise;
@@ -479,7 +480,7 @@
     }
   }
 
-  function processRows(container, basePrices, settings, compiled, processed) {
+  function processRows(container, basePrices, settings, compiled, processed, summary) {
     const rows = collectRows(container);
     for (const row of rows) {
       const skuId = extractSkuId(row);
@@ -509,6 +510,11 @@
 
       ensureBaseHint(row, skuId, basePrice);
 
+      if (summary) {
+        summary.count += 1;
+        summary.total += basePrice;
+      }
+
       if (processed) processed.add(skuId);
     }
   }
@@ -521,13 +527,13 @@
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  async function processWithVirtualScroll(scrollContainer, basePrices, settings, compiled) {
+  async function processWithVirtualScroll(scrollContainer, basePrices, settings, compiled, summary) {
     const processed = new Set();
     const originalScrollTop = scrollContainer.scrollTop;
     let lastScrollTop = -1;
 
     for (let i = 0; i < 200; i += 1) {
-      processRows(scrollContainer, basePrices, settings, compiled, processed);
+      processRows(scrollContainer, basePrices, settings, compiled, processed, summary);
 
       const maxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight;
       if (maxScroll <= 0 || scrollContainer.scrollTop >= maxScroll - 1) break;
@@ -574,16 +580,25 @@
       }
 
       const scrollContainer = findScrollContainer(modal);
+      const summary = { count: 0, total: 0 };
       try {
         if (scrollContainer) {
           await processWithVirtualScroll(
             scrollContainer,
             basePrices,
             resolvedSettings,
-            validation.compiled || null
+            validation.compiled || null,
+            summary
           );
         } else {
-          processRows(modal, basePrices, resolvedSettings, validation.compiled || null, null);
+          processRows(
+            modal,
+            basePrices,
+            resolvedSettings,
+            validation.compiled || null,
+            null,
+            summary
+          );
         }
       } catch (error) {
         return { ok: false, message: error && error.message ? error.message : '公式计算失败' };
@@ -592,6 +607,8 @@
       record.basePrices = basePrices;
       record.updatedAt = Date.now();
       await putRecord(record);
+
+      modalState.set(modal, summary);
 
       return { ok: true };
     } finally {
@@ -675,6 +692,13 @@
     if (!errorEl) return;
     errorEl.textContent = message || '';
     errorEl.style.display = message ? 'block' : 'none';
+  }
+
+  function setToolbarBaseInfo(toolbar, info) {
+    const infoEl = toolbar.querySelector('.pddpp-base-info');
+    if (!infoEl) return;
+    infoEl.textContent = info || '';
+    infoEl.style.display = info ? 'block' : 'none';
   }
 
   function validateToolbar(toolbar) {
@@ -833,7 +857,10 @@
 
     actions.append(button, hint);
 
-    wrapper.append(header, modeRow, simpleSection, customSection, actions, error);
+    const baseInfo = document.createElement('div');
+    baseInfo.className = 'pddpp-base-info';
+
+    wrapper.append(header, modeRow, simpleSection, customSection, actions, baseInfo, error);
 
     const table = modal.querySelector('[data-testid="beast-core-table"]');
     if (table && table.parentElement) {
@@ -870,6 +897,13 @@
       recalcForModal(modal, settings).then((result) => {
         if (result && result.ok) {
           setToolbarError(wrapper, '');
+          const summary = modalState.get(modal);
+          if (summary && summary.count > 0) {
+            const avg = summary.total / summary.count;
+            setToolbarBaseInfo(wrapper, `已计算进货价（${summary.count}条），平均：${avg.toFixed(2)}`);
+          } else {
+            setToolbarBaseInfo(wrapper, '');
+          }
         } else if (result && result.message) {
           setToolbarError(wrapper, result.message);
         }
@@ -881,6 +915,13 @@
       setToolbarMode(wrapper, settings);
       updateRadioUI(wrapper);
       validateToolbar(wrapper);
+      const summary = modalState.get(modal);
+      if (summary && summary.count > 0) {
+        const avg = summary.total / summary.count;
+        setToolbarBaseInfo(wrapper, `已计算进货价（${summary.count}条），平均：${avg.toFixed(2)}`);
+      } else {
+        setToolbarBaseInfo(wrapper, '');
+      }
     });
   }
 
@@ -913,6 +954,21 @@
 
     recalcForModal(modal, message.payload)
       .then((result) => {
+        const toolbar = modal.querySelector('.pddpp-toolbar');
+        if (toolbar && message.payload) {
+          const nextSettings = normalizeSettings(message.payload);
+          setToolbarInputs(toolbar, nextSettings);
+          setToolbarMode(toolbar, nextSettings);
+          updateRadioUI(toolbar);
+          validateToolbar(toolbar);
+        }
+        if (result && result.ok && toolbar) {
+          const summary = modalState.get(modal);
+          if (summary && summary.count > 0) {
+            const avg = summary.total / summary.count;
+            setToolbarBaseInfo(toolbar, `已计算进货价（${summary.count}条），平均：${avg.toFixed(2)}`);
+          }
+        }
         sendResponse(result && result.ok ? { ok: true } : result);
       })
       .catch(() => {
