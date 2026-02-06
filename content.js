@@ -519,6 +519,27 @@
     }
   }
 
+  function processBaseOnly(container, basePrices, processed, summary) {
+    const rows = collectRows(container);
+    for (const row of rows) {
+      const skuId = extractSkuId(row);
+      if (!skuId) continue;
+      if (processed && processed.has(skuId)) continue;
+      const currentGroup = extractCurrentGroupPrice(row);
+      if (!basePrices[skuId] && Number.isFinite(currentGroup)) {
+        basePrices[skuId] = round2(currentGroup / 1.08);
+      }
+      const basePrice = Number(basePrices[skuId]);
+      if (!Number.isFinite(basePrice)) continue;
+      ensureBaseHint(row, skuId, basePrice);
+      if (summary) {
+        summary.count += 1;
+        summary.total += basePrice;
+      }
+      if (processed) processed.add(skuId);
+    }
+  }
+
   function nextFrame() {
     return new Promise((resolve) => requestAnimationFrame(resolve));
   }
@@ -549,6 +570,57 @@
     }
 
     scrollContainer.scrollTop = originalScrollTop;
+  }
+
+  async function processBaseWithVirtualScroll(scrollContainer, basePrices, summary) {
+    const processed = new Set();
+    const originalScrollTop = scrollContainer.scrollTop;
+    let lastScrollTop = -1;
+
+    for (let i = 0; i < 200; i += 1) {
+      processBaseOnly(scrollContainer, basePrices, processed, summary);
+
+      const maxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+      if (maxScroll <= 0 || scrollContainer.scrollTop >= maxScroll - 1) break;
+      if (scrollContainer.scrollTop === lastScrollTop) break;
+
+      lastScrollTop = scrollContainer.scrollTop;
+      scrollContainer.scrollTop = Math.min(
+        scrollContainer.scrollTop + scrollContainer.clientHeight,
+        maxScroll
+      );
+      await nextFrame();
+      await delay(50);
+    }
+
+    scrollContainer.scrollTop = originalScrollTop;
+  }
+
+  async function precomputeBasePrices(modal) {
+    const productId = findProductId(modal);
+    if (!productId) return;
+    const record = (await getRecord(productId)) || {
+      productId,
+      basePrices: {},
+      updatedAt: 0
+    };
+    const basePrices = record.basePrices || {};
+    const summary = { count: 0, total: 0 };
+    const scrollContainer = findScrollContainer(modal);
+    if (scrollContainer) {
+      await processBaseWithVirtualScroll(scrollContainer, basePrices, summary);
+    } else {
+      processBaseOnly(modal, basePrices, null, summary);
+    }
+    record.basePrices = basePrices;
+    record.updatedAt = Date.now();
+    await putRecord(record);
+    modalState.set(modal, summary);
+    const toolbar = modal.querySelector('.pddpp-toolbar');
+    if (toolbar && summary.count > 0) {
+      const avg = summary.total / summary.count;
+      setToolbarBaseInfo(toolbar, `已计算进货价（${summary.count}条），平均：${avg.toFixed(2)}`);
+    }
   }
 
   async function recalcForModal(modal, settings) {
@@ -929,6 +1001,7 @@
     if (!modal || modal.getAttribute(MODAL_ATTR) === '1') return;
     modal.setAttribute(MODAL_ATTR, '1');
     buildToolbar(modal);
+    precomputeBasePrices(modal);
   }
 
   function observeModals() {
